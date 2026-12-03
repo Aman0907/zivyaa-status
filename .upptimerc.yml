@@ -40,7 +40,7 @@ status-website:
   logoUrl: https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/assets/zivyaa-icon.png
   name: Zivyaa Status
   # Zivyaa's own colours and fonts (assets/zivyaa.css, served at the page's root).
-  themeUrl: /zivyaa.css
+  themeUrl: https://status.zivyaa.co.in/zivyaa.css
   favicon: https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/assets/zivyaa-icon.png
   introTitle: "**Zivyaa system status**"
   introMessage: Live status of Zivyaa Works (Office, Mail, Forms, sign-in, Admin console) and the zivyaa.co.in website, checked every 5 minutes from outside our servers. If something is down, we are working on it — updates appear below. To report a problem, use our [report form](https://accounts.zivyaa.in/report).
