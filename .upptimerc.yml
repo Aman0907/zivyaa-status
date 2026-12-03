@@ -1,31 +1,45 @@
-# Change these first
-owner: upptime # Your GitHub organization or username, where this repository lives
-repo: upptime # The name of this repository
+# Zivyaa's public status page — https://status.zivyaa.co.in (Aman, 2026-12-03). Upptime: GitHub checks each address
+# every 5 minutes from GitHub's own machines — apart from ours (Oracle), so the page stays up when we are down.
+# One page for every product (Google Workspace's and Atlassian's model), grouped by name: "Works · …" now, the
+# healthcare platform's lines join the same page when it goes live. Each Works line asks the app itself on that address
+# (/api/v1/platform), so "up" means the app answered with its database — not only that the web server is alive.
+owner: Aman0907
+repo: zivyaa-status
 
 sites:
-  - name: Google
-    url: https://www.google.com
-  - name: Wikipedia
-    url: https://en.wikipedia.org
-  - name: Hacker News
-    url: https://news.ycombinator.com
-  - name: Secret Site
-    url: $SECRET_SITE
+  - name: Website · zivyaa.co.in
+    url: https://zivyaa.co.in/
+  - name: Works · Sign-in (accounts)
+    url: https://accounts.zivyaa.in/api/v1/platform
+    __dangerous__body_down_if_text_missing: '"database":"ok"'
+  - name: Works · Office
+    url: https://office.zivyaa.in/api/v1/platform
+    __dangerous__body_down_if_text_missing: '"database":"ok"'
+  - name: Works · Mail
+    url: https://mail.zivyaa.in/api/v1/platform
+    __dangerous__body_down_if_text_missing: '"database":"ok"'
+  - name: Works · Forms
+    url: https://forms.zivyaa.in/api/v1/platform
+    __dangerous__body_down_if_text_missing: '"database":"ok"'
+  - name: Works · Admin console
+    url: https://admin.zivyaa.in/api/v1/platform
+    __dangerous__body_down_if_text_missing: '"database":"ok"'
+
+# A line that goes down opens an issue here (the incident), assigned to Aman; updates written on it show on the page.
+assignees:
+  - Aman0907
 
 status-website:
-  # Add your custom domain name, or remove the `cname` line if you don't have a domain
-  # Uncomment the `baseUrl` line if you don't have a custom domain and add your repo name there
-  cname: demo.upptime.js.org
-  # baseUrl: /your-repo-name
-  logoUrl: https://raw.githubusercontent.com/upptime/upptime.js.org/master/static/img/icon.svg
-  name: Upptime
-  introTitle: "**Upptime** is the open-source uptime monitor and status page, powered entirely by GitHub."
-  introMessage: This is a sample status page which uses **real-time** data from our [GitHub repository](https://github.com/upptime/upptime). No server required — just GitHub Actions, Issues, and Pages. [**Get your own for free**](https://github.com/upptime/upptime)
+  cname: status.zivyaa.co.in
+  logoUrl: https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/assets/zivyaa-icon.png
+  name: Zivyaa Status
+  theme: light
+  introTitle: "**Zivyaa system status**"
+  introMessage: Live status of Zivyaa Works (Office, Mail, Forms, sign-in, Admin console) and the zivyaa.co.in website, checked every 5 minutes from outside our servers. If something is down, we are working on it — updates appear below. To report a problem, use our [report form](https://accounts.zivyaa.in/report).
   navbar:
     - title: Status
       href: /
-    - title: GitHub
-      href: https://github.com/$OWNER/$REPO
-
-# Upptime also supports notifications, assigning issues, and more
-# See https://upptime.js.org/docs/configuration
+    - title: Report a problem
+      href: https://accounts.zivyaa.in/report
+    - title: Zivyaa
+      href: https://zivyaa.co.in
