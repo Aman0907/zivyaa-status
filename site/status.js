@@ -134,6 +134,7 @@
 
   function renderLines() {
     const n = daysShown();
+    $('days-n').textContent = String(n); // 30 on a phone, as Statuspage trims its bars on a narrow screen
     const days = lastDays(n);
     const groups = [];
     for (const l of lines) {
