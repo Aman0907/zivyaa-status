@@ -1,0 +1,34 @@
+/* Zivyaa's own look for status.zivyaa.co.in (Aman, 2026-12-03: "hamara apna design") — the website's brand colours and
+   fonts (zivyaa.co.in src/index.css: brand #13A89E / #0F7F79 / #DFF7F4, Inter for text, Space Grotesk for headings) on
+   Upptime's theme variables (upptime/status-page static/themes/light.css). Green/amber/red keep their meaning. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap");
+:root {
+  --body-background-color: #f6fbfa;
+  --body-text-color: #0b2b29;
+  --card-background-color: #ffffff;
+  --nav-background-color: #ffffff;
+  --nav-border-bottom-color: #dff7f4;
+  --nav-current-border-bottom-color: #13a89e;
+  --card-border-color: #dceeea;
+  --down-border-left-color: #d64545;
+  --down-background-color: #fde2e2;
+  --degraded-border-left-color: #e5a50a;
+  --up-border-left-color: #13a89e;
+  --tag-color: #ffffff;
+  --tag-up-background-color: #13a89e;
+  --tag-down-background-color: #d64545;
+  --tag-degraded-background-color: #e5a50a;
+  --change-background-color: #e5a50a;
+  --error-button-border-color: #0f7f79;
+  --error-button-background-color: #13a89e;
+  --error-button-color: #ffffff;
+  --submit-button-border-color: #0f7f79;
+  --submit-button-background-color: #13a89e;
+  --submit-button-color: #ffffff;
+  --graph-opacity: 1;
+  --graph-filter: none;
+}
+body { font-family: "Inter", ui-sans-serif, system-ui, sans-serif; }
+h1, h2, h3, h4 { font-family: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; }
+a { color: #0f7f79; }
+article, .card, section > a { border-radius: 14px !important; }
