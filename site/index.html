@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zivyaa Status</title>
+<meta name="description" content="Live status of Zivyaa Works and zivyaa.co.in, checked every 5 minutes from outside our servers, with 90 days of history.">
+<link rel="icon" type="image/png" href="zivyaa-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="status.css">
+<!-- Zivyaa's own status page (Aman, 2026-12-04: "apne pe hi kro", Atlassian Statuspage's model). Upptime in this repo does
+     the checking every 5 minutes from GitHub's machines and keeps the record (history/, issues); this page only READS
+     that record, live from GitHub in the visitor's browser, so it shows a change within minutes and needs no server of
+     ours. Nothing here runs on Zivyaa's own machine — the page must stay up when Zivyaa is down. -->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://zivyaa.co.in"><img src="zivyaa-icon.png" alt="" width="28" height="28"><span>Zivyaa Status</span></a>
+  <nav><a href="#subscribe" id="subscribe-link" hidden>Subscribe to updates</a><a href="https://accounts.zivyaa.in/report">Report a problem</a></nav>
+</header>
+
+<main>
+  <section id="banner" class="banner loading" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span><h1 id="banner-text">Checking…</h1>
+  </section>
+
+  <section id="active" class="incidents" hidden aria-label="Ongoing incidents"></section>
+  <section id="maintenance" class="incidents" hidden aria-label="Scheduled maintenance"></section>
+
+  <section class="card" aria-labelledby="components-title">
+    <div class="card-head">
+      <h2 id="components-title">Systems</h2>
+      <p class="muted">Uptime over the past 90 days. Each bar is one day (a UTC day, from 05:30 India time); tap or point at a bar for that day.</p>
+    </div>
+    <div id="components"><p class="muted pad">Loading…</p></div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="b ok"></i>No downtime</span><span><i class="b some"></i>Some downtime</span><span><i class="b major"></i>1 hour or more</span><span><i class="b none"></i>Not monitored yet</span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="past-title">
+    <div class="card-head"><h2 id="past-title">Past incidents</h2><p class="muted">The last 15 days.</p></div>
+    <div id="past"><p class="muted pad">Loading…</p></div>
+  </section>
+
+  <p class="muted small" id="updated"></p>
+</main>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+
+<footer>
+  <p>Checked every 5 minutes from outside Zivyaa's servers. Times are India time (IST).</p>
+  <p><a href="https://zivyaa.co.in">zivyaa.co.in</a> · <a href="https://zivyaa.co.in/grievance">Grievances</a> · <a href="https://github.com/Aman0907/zivyaa-status">Monitoring record</a> · Monitoring by <a href="https://upptime.js.org">Upptime</a></p>
+</footer>
+<script src="status.js" defer></script>
+</body>
+</html>

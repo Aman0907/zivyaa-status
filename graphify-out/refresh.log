@@ -1,7 +1,0 @@
-  warning: 2 code file(s) yielded no symbols (0.00 MB) — a data file, or source this extractor models no symbols for: .github/ISSUE_TEMPLATE/bug_report.md, .github/ISSUE_TEMPLATE/maintainance-event.md
-[graphify watch] community set changed since labeling (0 saved labels, 3 communities now; renamed 1 community(ies) by their hub). Run `graphify label` to refresh names with the LLM.
-Re-extracting code files in . (no LLM needed)...
-[graphify watch] 4 file(s) not classified (no supported extension or shebang), skipped: .gitattributes, LICENSE, zivyaa.css
-[graphify watch] Rebuilt: 5 nodes, 2 edges, 3 communities
-[graphify watch] graph.json, graph.html and GRAPH_REPORT.md updated in graphify-out
-Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.

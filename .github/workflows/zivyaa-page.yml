@@ -1,0 +1,48 @@
+# Zivyaa's own status page (site/) published to GitHub Pages — Aman, 2026-12-04 ("apne pe hi kro"), Atlassian
+# Statuspage's model: 90 days of bars, ongoing incidents with their updates, scheduled maintenance, 15 days of history.
+# Upptime keeps doing the checks and the record (uptime.yml, summary.yml, issues); the page reads that record live in
+# the visitor's browser, so it is rebuilt only when the page itself changes. Upptime's own site workflow
+# ("Static Site CI", site.yml) is DISABLED in the repository's Actions settings — GitHub keeps a disabled workflow
+# disabled even when Upptime's template update rewrites the file — and Pages is set to publish from Actions, so this is
+# the only thing that publishes status.zivyaa.co.in.
+name: Zivyaa status page
+on:
+  push:
+    branches: [master]
+    paths:
+      - "site/**"
+      - "assets/zivyaa-icon.png"
+      - ".github/workflows/zivyaa-page.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the page together
+        run: |
+          mkdir -p _page
+          cp site/index.html site/status.css site/status.js _page/
+          cp assets/zivyaa-icon.png _page/
+          # The page must never depend on anything but itself and GitHub's record.
+          ! grep -q -E 'zivyaa\.in/api|130\.210\.' _page/status.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _page
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
