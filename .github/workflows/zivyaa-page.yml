@@ -11,7 +11,7 @@ on:
     branches: [master]
     paths:
       - "site/**"
-      - "assets/zivyaa-icon.png"
+      - "assets/zivyaa-*.png"
       - ".github/workflows/zivyaa-page.yml"
   workflow_dispatch:
 permissions:
@@ -30,7 +30,7 @@ jobs:
         run: |
           mkdir -p _page
           cp site/index.html site/status.css site/status.js _page/
-          cp assets/zivyaa-icon.png _page/
+          cp assets/zivyaa-icon.png assets/zivyaa-z.png assets/zivyaa-wordmark.png _page/
           # The page must never depend on anything but itself and GitHub's record.
           ! grep -q -E 'zivyaa\.in/api|130\.210\.' _page/status.js
       - uses: actions/configure-pages@v5
