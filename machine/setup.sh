@@ -18,6 +18,11 @@ set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "run as root (sudo)" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
 
+# Nothing listens that is not needed (CIS Ubuntu benchmark, "ensure rpcbind is not in use"): Oracle's image starts rpcbind
+# for NFS, which this machine never uses. Its firewall already admits SSH only; security updates install themselves
+# (unattended-upgrades, on in Ubuntu's image); SSH takes keys only.
+systemctl disable --now rpcbind.socket rpcbind.service >/dev/null 2>&1 || true
+
 id zvstatus >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin zvstatus
 install -d -m 0750 -o root -g zvstatus /etc/zivyaa-status
 [ -f /etc/zivyaa-status/github-token ] && { chown zvstatus:zvstatus /etc/zivyaa-status/github-token; chmod 0400 /etc/zivyaa-status/github-token; }
