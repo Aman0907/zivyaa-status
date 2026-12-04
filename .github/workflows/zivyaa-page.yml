@@ -14,8 +14,15 @@ on:
       - "assets/zivyaa-*.png"
       - ".github/workflows/zivyaa-page.yml"
   workflow_dispatch:
+  # After every check, so the state written into the page (site/prerender.mjs) is never more than one check old — what a
+  # search engine, an AI assistant or a link preview reads, since they do not run the page's script. Pages built and
+  # published from a custom Actions workflow are not under Pages' 10-builds-an-hour limit (GitHub Pages docs, "Usage limits").
+  workflow_run:
+    workflows: ["Uptime CI"]
+    types: [completed]
 permissions:
   contents: read
+  issues: read
   pages: write
   id-token: write
 concurrency:
@@ -27,11 +34,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Put the page together
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p _page
           cp site/index.html site/names.json site/manage.html site/manage.js site/status.css site/status.js site/paper.svg _page/
           cp -r site/fonts _page/
           cp assets/zivyaa-icon.png assets/zivyaa-z.png assets/zivyaa-wordmark.png _page/
+          # Today's state, written into the page itself (site/prerender.mjs); the script keeps it fresh after that.
+          node site/prerender.mjs _page
           # What the page shows never depends on anything but itself and GitHub's record (only subscribing goes to the
           # status machine, status-api.zivyaa.co.in; Zivyaa's main machine is never asked).
           ! grep -q -E 'zivyaa\.in/api|130\.210\.' _page/status.js
