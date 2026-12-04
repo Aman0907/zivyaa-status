@@ -15,8 +15,6 @@
 
 
 name: Response Time CI
-# Zivyaa, 2026-12-04: GitHub had never run this schedule (0 scheduled runs since the repository was made from the
-# template). A schedule is registered from a push that changes its file; this line is that change.
 on:
   schedule:
     - cron: "0 23 * * *"
