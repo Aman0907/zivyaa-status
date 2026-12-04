@@ -57,8 +57,9 @@
     return n;
   }
   function addWorkingDays(from, k) { const d = new Date(Date.parse(from)); while (k > 0) { d.setUTCDate(d.getUTCDate() + 1); const w = new Date(d.toLocaleString('en-US', { timeZone: IST })).getDay(); if (w !== 0 && w !== 6) k--; } return d.toISOString(); }
-  async function getJson(url) { const r = await fetch(url, { cache: 'no-cache', headers: url.startsWith(API) ? { Accept: 'application/vnd.github+json' } : {} }); if (!r.ok) throw new Error(`${r.status}`); return r.json(); }
-  async function getText(url) { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); }
+  // Every read gives up after 15 seconds, so a slow or blocked GitHub shows "could not be read" instead of hanging on "Checking…".
+  async function getJson(url) { const r = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(15e3), headers: url.startsWith(API) ? { Accept: 'application/vnd.github+json' } : {} }); if (!r.ok) throw new Error(`${r.status}`); return r.json(); }
+  async function getText(url) { const r = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(15e3) }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); }
 
   // ---- the paper and the seals --------------------------------------------------------------------------------------
   // The paper's fine-line pattern is a static file (paper.svg) so it is there at the first paint, not drawn later.
