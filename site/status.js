@@ -64,9 +64,7 @@
   async function getText(url) { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); }
 
   // ---- the paper and the seals --------------------------------------------------------------------------------------
-  let g = '';
-  for (let k = 0; k < 14; k++) { let d = ''; for (let x = 0; x <= 400; x += 4) { const y = 50 + Math.sin(x / 22 + k * .45) * 18 + Math.sin(x / 9 + k) * 4; d += (x ? 'L' : 'M') + x + ' ' + y.toFixed(1); } g += `<path d="${d}" fill="none" stroke="rgba(15,143,134,.13)" stroke-width=".8"/>`; }
-  $('frame').style.setProperty('--guilloche', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='100'>${g}</svg>`)}")`);
+  // The paper's fine-line pattern is a static file (paper.svg) so it is there at the first paint, not drawn later.
   const edge = (n) => { let e = ''; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = i % 2 ? 54 : 58; e += (i ? 'L' : 'M') + (60 + Math.cos(a) * r).toFixed(1) + ' ' + (60 + Math.sin(a) * r).toFixed(1); } return e + 'Z'; };
   /** The day's seal: words round the whole circle, set inside the ring and stretched to exactly its length. */
   function seal(id, color, ring, centre) {
