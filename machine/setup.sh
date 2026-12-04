@@ -5,7 +5,7 @@
 #
 # What it does: (1) the 5-minute checks; (2) the subscriptions and (3) the watcher of the main machine's heartbeat
 # (Works deploy/README.md row 52: its Alertmanager posts to https://status-api.zivyaa.co.in/heartbeat/<HEARTBEAT_TOKEN>;
-# silent 10 minutes = an alarm mail to ALARM_TO) — — the API at https://status-api.zivyaa.co.in and the
+# silent 10 minutes = an alarm mail to ALARM_TO). (2) is the API at https://status-api.zivyaa.co.in and the
 # watcher that mails subscribers (machine/subscribers; needs /etc/zivyaa-status/mail.env, copied from the main
 # machine's /etc/zivyaa/status-mail.env: Oracle Email Delivery's credential for status@ and STATUS_LINK_SECRET).
 #
