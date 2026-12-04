@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import { cleanEmail, cleanSystems, confirmMail, limiter, linkOk, STATUS_PAGE } from './core.mjs';
 import { openStore } from './store.mjs';
 import { mailer } from './mail.mjs';
+import { systemsList } from './systems.mjs';
 
 const env = Object.fromEntries(readFileSync(process.env.MAIL_ENV || '/etc/zivyaa-status/mail.env', 'utf8')
   .split('\n').map((l) => l.match(/^([A-Z_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].replace(/^"(.*)"$/, '$1')]));
@@ -26,11 +27,10 @@ const store = openStore(process.env.DB || '/var/lib/zivyaa-status/subscribers.db
 const mail = mailer(env);
 
 // The systems people may choose: the page's own list (Upptime's summary), read again every 10 minutes.
-const SUMMARY = 'https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/history/summary.json';
 let systems = [], readAt = 0;
 async function known() {
   if (Date.now() - readAt > 600e3) {
-    try { const r = await fetch(SUMMARY); if (r.ok) { systems = (await r.json()).map(({ slug, name }) => ({ slug, name: name.replace(/^.*· /, '') })); readAt = Date.now(); } } catch { /* keep the last list */ }
+    try { systems = await systemsList(); readAt = Date.now(); } catch { /* keep the last list */ }
   }
   return systems;
 }

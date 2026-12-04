@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { mailFor, messageFor, recipients, TRUSTED } from './core.mjs';
 import { openStore } from './store.mjs';
 import { mailer } from './mail.mjs';
+import { systemsList } from './systems.mjs';
 
 const REPO = 'Aman0907/zivyaa-status';
 const env = Object.fromEntries(readFileSync(process.env.MAIL_ENV || '/etc/zivyaa-status/mail.env', 'utf8')
@@ -26,7 +27,7 @@ async function gh(path) {
 async function main() {
   const started = new Date();
   const since = store.getCursor('issues');
-  const known = (await (await fetch(`https://raw.githubusercontent.com/${REPO}/master/history/summary.json`)).json()).map(({ slug, name }) => ({ slug, name: name.replace(/^.*· /, '') }));
+  const known = await systemsList();
   const q = (label) => `issues?state=all&labels=${label}&per_page=50&sort=updated&direction=desc${since ? `&since=${encodeURIComponent(since)}` : ''}`;
   const issues = [...(await gh(q('status'))), ...(await gh(q('maintenance')))];
   const quiet = !since; // first run: note, do not mail

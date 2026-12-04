@@ -1,0 +1,9 @@
+{
+ "_note": "The names people know, by Upptime's slug: [English, Hindi, what it covers]. One list for the page (status.js), the manage page (manage.js) and the status machine's mails (machine/subscribers). A service not listed shows Upptime's own name.",
+ "works-sign-in-accounts": ["Zivyaa ID", "ज़िव्या आईडी", "Signing in to every Zivyaa app: passwords, two-step codes, passkeys."],
+ "works-office": ["eOffice", "ई-ऑफ़िस", "Company letters, their verification links and the inward–dispatch register."],
+ "works-mail": ["Mail", "मेल", "Company mail, sent and received; shared inboxes."],
+ "works-forms": ["Forms", "फ़ॉर्म", "Forms, surveys and their answers."],
+ "works-admin-console": ["Admin console", "एडमिन कंसोल", "A company's people, roles, security and settings."],
+ "website-zivyaa-co-in": ["zivyaa.co.in", "वेबसाइट", "Our website."]
+}

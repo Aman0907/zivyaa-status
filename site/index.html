@@ -23,7 +23,7 @@
 <body>
 <header class="top">
   <a class="brand" href="https://zivyaa.co.in"><img src="zivyaa-wordmark.png" alt="Zivyaa" width="80" height="31"><span>Status</span></a>
-  <nav><a href="#register">Past incidents</a><a href="https://accounts.zivyaa.in/report?kind=grievance">Report a problem</a></nav>
+  <nav><a href="#subscribe">Get updates</a><a href="#register">Past incidents</a><a href="https://accounts.zivyaa.in/report?kind=grievance">Report a problem</a></nav>
 </header>
 
 <div class="outer">
@@ -71,6 +71,19 @@
   <div class="under">
     <section class="card" id="register"><h3>Register of incidents</h3><div id="past"><p class="muted">Loading…</p></div>
       <p class="muted small">Every incident of the last 90 days, with the clock on each promise. Times are India time (IST).</p></section>
+    <section class="card" id="subscribe" aria-labelledby="sub-title"><h3 id="sub-title">Hold us to it</h3>
+      <p class="muted">A mail when something stops working, each update until it is fixed, and planned maintenance — the
+        promises above, in your inbox.</p>
+      <form id="sub-form" class="sub" novalidate>
+        <label class="field">E-mail address<input type="email" id="sub-email" autocomplete="email" required maxlength="254" placeholder="you@company.in"></label>
+        <fieldset class="field"><legend>Send me mails about</legend><div id="sub-systems" class="checks"></div></fieldset>
+        <p class="notice">We use this address only for these mails. Nothing is sent until you click the link in the mail we
+          send now; if you never do, the address is erased in 7 days. Every mail has a link to change your choice or stop,
+          and stopping erases the address at once. Questions or complaints: <a href="https://zivyaa.co.in/grievance">Grievance Officer</a>.</p>
+        <label class="tick"><input type="checkbox" id="sub-consent" required> I agree to receive these e-mails.</label>
+        <button type="submit" class="btn" id="sub-btn">Subscribe</button>
+        <p id="sub-msg" class="msg" role="status" aria-live="polite"></p>
+      </form></section>
   </div>
   <footer><span>© 2026 Zivyaa HealthTech Solutions Pvt. Ltd.</span><span><a href="https://zivyaa.co.in">zivyaa.co.in</a> · <a href="https://zivyaa.co.in/grievance">Grievance Officer</a> · Monitoring by <a href="https://upptime.js.org">Upptime</a></span></footer>
 </div>

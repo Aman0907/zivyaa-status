@@ -26,15 +26,9 @@
   const WINDOW_DAYS = 90;
   const IST = 'Asia/Kolkata';
   const $ = (id) => document.getElementById(id);
-  // The names people know, in English and Hindi, by Upptime's slug. A service not listed here shows Upptime's name.
-  const NAMES = {
-    'works-sign-in-accounts': ['Zivyaa ID', 'ज़िव्या आईडी', 'Signing in to every Zivyaa app: passwords, two-step codes, passkeys.'],
-    'works-office': ['eOffice', 'ई-ऑफ़िस', 'Company letters, their verification links and the inward–dispatch register.'],
-    'works-mail': ['Mail', 'मेल', 'Company mail, sent and received; shared inboxes.'],
-    'works-forms': ['Forms', 'फ़ॉर्म', 'Forms, surveys and their answers.'],
-    'works-admin-console': ['Admin console', 'एडमिन कंसोल', "A company's people, roles, security and settings."],
-    'website-zivyaa-co-in': ['zivyaa.co.in', 'वेबसाइट', 'Our website.'],
-  };
+  // The names people know, by Upptime's slug — site/names.json, one list for this page, manage.html and the mails.
+  let NAMES = {};
+
 
   // ---- helpers ------------------------------------------------------------------------------------------------------
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -85,6 +79,7 @@
   let lines = [], incidents = [], maints = [], issuesError = false;
   const comments = new Map();
   async function loadLines() {
+    if (!Object.keys(NAMES).length) NAMES = await getJson('names.json').catch(() => ({}));
     const summary = await getJson(`${RAW}history/summary.json?t=${Date.now()}`);
     const files = await Promise.all(summary.map((s) => getText(`${RAW}history/${s.slug}.yml?t=${Date.now()}`).then(flatYaml).catch(() => ({}))));
     lines = summary.map((s, i) => { const n = NAMES[s.slug] || [s.name.replace(/^.*· /, ''), '', s.name]; return { slug: s.slug, name: n[0], hindi: n[1], help: n[2], status: files[i].status || s.status, since: files[i].startTime || null, daily: s.dailyMinutesDown || {}, tDay: Number(s.timeDay) || 0, tWeek: Number(s.timeWeek) || 0 }; });
@@ -248,7 +243,35 @@
     }).join('');
   }
 
-  function renderAll() { renderHead(); renderNow(); renderEntries(); renderClauses(); renderRegister(); }
+  function renderAll() { renderHead(); renderNow(); renderEntries(); renderClauses(); renderRegister(); drawSystems(); }
+
+  // ---- subscribe by e-mail: the status machine's API (status-api.zivyaa.co.in), apart from Zivyaa's main machine ------
+  const SUB_API = 'https://status-api.zivyaa.co.in';
+  let systemsDrawn = false;
+  function drawSystems() {
+    if (systemsDrawn || !lines.length) return;
+    systemsDrawn = true;
+    $('sub-systems').innerHTML = lines.map((l) => `<label><input type="checkbox" value="${esc(l.slug)}" checked> ${esc(l.name)}</label>`).join('');
+  }
+  $('sub-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const say = (text, ok) => { $('sub-msg').textContent = text; $('sub-msg').className = `msg ${ok ? 'ok' : 'err'}`; };
+    const email = $('sub-email').value.trim();
+    const boxes = [...document.querySelectorAll('#sub-systems input')], picked = boxes.filter((i) => i.checked).map((i) => i.value);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Please type a valid e-mail address.');
+    if (!picked.length) return say('Tick at least one system.');
+    if (!$('sub-consent').checked) return say('Please tick the box to agree to the e-mails.');
+    $('sub-btn').disabled = true;
+    try {
+      // Every system ticked is sent as "all", so a system added later reaches them too.
+      const r = await fetch(`${SUB_API}/subscribe`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, systems: picked.length === boxes.length ? [] : picked }) });
+      const out = await r.json().catch(() => ({}));
+      if (r.ok) { say(`Check ${email}: we sent a link to confirm. Nothing is sent until you click it.`, true); $('sub-form').reset(); systemsDrawn = false; drawSystems(); }
+      else say(out.error || 'Subscribing did not work just now. Please try again in a few minutes.');
+    } catch { say('Subscribing did not work just now. Please try again in a few minutes.'); }
+    finally { $('sub-btn').disabled = false; }
+  });
 
   // ---- a bar's day, on hover, focus or tap ------------------------------------------------------------------------------
   function tip(e) {

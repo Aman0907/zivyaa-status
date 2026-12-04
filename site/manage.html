@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your status updates · Zivyaa</title>
+<link rel="icon" type="image/png" href="zivyaa-icon.png">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="status.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="zivyaa-wordmark.png" alt="Zivyaa" width="80" height="31"><span>Status</span></a>
+  <nav><a href="./">Status page</a></nav>
+</header>
+<div class="outer"><div class="under">
+  <section class="card">
+    <h3>Your status updates</h3>
+    <p class="muted" id="m-lead">Loading…</p>
+    <form id="m-form" class="sub" hidden>
+      <fieldset class="field"><legend>Send me mails about</legend><div id="m-systems" class="checks"></div></fieldset>
+      <button type="submit" class="btn" id="m-save">Save</button>
+      <p class="notice">Stopping erases your address from our list at once.</p>
+      <button type="button" class="btn quiet" id="m-stop">Stop all mails</button>
+      <p id="m-msg" class="msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</div></div>
+<script src="manage.js" defer></script>
+</body>
+</html>
