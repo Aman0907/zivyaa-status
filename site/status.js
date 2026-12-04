@@ -87,7 +87,7 @@
   async function loadLines() {
     const summary = await getJson(`${RAW}history/summary.json?t=${Date.now()}`);
     const files = await Promise.all(summary.map((s) => getText(`${RAW}history/${s.slug}.yml?t=${Date.now()}`).then(flatYaml).catch(() => ({}))));
-    lines = summary.map((s, i) => { const n = NAMES[s.slug] || [s.name.replace(/^.*· /, ''), '', s.name]; return { slug: s.slug, name: n[0], hindi: n[1], help: n[2], status: files[i].status || s.status, since: files[i].startTime || null, daily: s.dailyMinutesDown || {} }; });
+    lines = summary.map((s, i) => { const n = NAMES[s.slug] || [s.name.replace(/^.*· /, ''), '', s.name]; return { slug: s.slug, name: n[0], hindi: n[1], help: n[2], status: files[i].status || s.status, since: files[i].startTime || null, daily: s.dailyMinutesDown || {}, tDay: Number(s.timeDay) || 0, tWeek: Number(s.timeWeek) || 0 }; });
     // In the order of NAMES (sign-in first, the website last); a service not named there comes after them.
     const order = Object.keys(NAMES), at = (slug) => (order.includes(slug) ? order.indexOf(slug) : order.length);
     lines.sort((a, b) => at(a.slug) - at(b.slug));
@@ -203,6 +203,8 @@
     range = Number(b.dataset.range); try { localStorage.setItem('zv-range', String(range)); } catch { /* no storage */ }
     renderEntries();
   });
+  // A response time in seconds, as people say it: 0.16 s, 1.0 s.
+  const secs = (ms) => `${(ms / 1000).toFixed(ms < 1000 ? 2 : 1)} s`;
   function renderEntries() {
     markRange();
     if (!lines.length) return;
@@ -214,6 +216,7 @@
       const pct = watched ? `${(100 * (1 - lost / (watched * 1440))).toFixed(2)} % uptime` : 'not monitored yet';
       return `<div class="e"><div class="r"><h2>${esc(l.name)}${l.hindi ? `<small lang="hi">${esc(l.hindi)}</small>` : ''}</h2><span class="st ${st}">${STATE[st]}</span></div>
         <div class="bars">${bars}</div><div class="meta"><span>${n} days · ${pct}${from ? ` · watched since ${fmtDay(from)}` : ''}</span><button type="button" class="cov" aria-expanded="${covOpen.has(l.slug)}" aria-controls="cov-${esc(l.slug)}" data-cov="${esc(l.slug)}">What it covers</button></div>
+        ${l.tDay ? `<p class="resp">Average response ${secs(l.tDay)} over 24 hours · ${secs(l.tWeek || l.tDay)} over 7 days</p>` : ''}
         <p class="covtxt" id="cov-${esc(l.slug)}"${covOpen.has(l.slug) ? '' : ' hidden'}>${esc(l.help)}</p></div>`;
     }).join('');
   }
