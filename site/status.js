@@ -184,6 +184,14 @@
   }
 
   function lastDays(n) { const out = [], t = new Date(); for (let i = n - 1; i >= 0; i--) out.push(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() - i)).toISOString().slice(0, 10)); return out; }
+  // "What it covers" opens a line under the service on a click or a tap — a hover-only tooltip never shows on a phone.
+  // Which are open is kept across the page's refresh every minute.
+  const covOpen = new Set();
+  addEventListener('click', (e) => {
+    const c = e.target.closest && e.target.closest('button[data-cov]'); if (!c) return;
+    const id = c.dataset.cov, open = !covOpen.has(id); open ? covOpen.add(id) : covOpen.delete(id);
+    c.setAttribute('aria-expanded', String(open)); $('cov-' + id).hidden = !open;
+  });
   function renderEntries() {
     if (!lines.length) return;
     const n = matchMedia('(max-width: 560px)').matches ? 45 : 90, days = lastDays(n);
@@ -193,7 +201,8 @@
         return `<button type="button" data-day="${d}" data-min="${m == null ? '' : m}" data-name="${esc(l.name)}" style="background:${bar(m)}" aria-label="${esc(l.name)}, ${fmtDay(d)}: ${m == null ? 'not monitored yet' : m ? m + ' minutes down' : 'no downtime'}"></button>`; }).join('');
       const pct = watched ? `${(100 * (1 - lost / (watched * 1440))).toFixed(2)} % uptime` : 'not monitored yet';
       return `<div class="e"><div class="r"><h2>${esc(l.name)}${l.hindi ? `<small lang="hi">${esc(l.hindi)}</small>` : ''}</h2><span class="st ${st}">${STATE[st]}</span></div>
-        <div class="bars">${bars}</div><div class="meta"><span>${n} days · ${pct}${from ? ` · watched since ${fmtDay(from)}` : ''}</span><abbr title="${esc(l.help)}">what it covers</abbr></div></div>`;
+        <div class="bars">${bars}</div><div class="meta"><span>${n} days · ${pct}${from ? ` · watched since ${fmtDay(from)}` : ''}</span><button type="button" class="cov" aria-expanded="${covOpen.has(l.slug)}" aria-controls="cov-${esc(l.slug)}" data-cov="${esc(l.slug)}">What it covers</button></div>
+        <p class="covtxt" id="cov-${esc(l.slug)}"${covOpen.has(l.slug) ? '' : ' hidden'}>${esc(l.help)}</p></div>`;
     }).join('');
   }
 
