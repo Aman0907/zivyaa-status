@@ -1,0 +1,8 @@
+{
+  "name": "zivyaa-status-subscribers",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "nodemailer": "7.0.11" }
+}
