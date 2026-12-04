@@ -43,8 +43,11 @@
     <section class="now" id="active" hidden aria-label="Ongoing incidents"></section>
     <section class="now maint" id="maintenance" hidden aria-label="Scheduled maintenance"></section>
 
+    <div class="range" role="group" aria-label="How many days to show">
+      <span>Show</span><button type="button" data-range="7">7 days</button><button type="button" data-range="30">30 days</button><button type="button" data-range="90">90 days</button>
+    </div>
     <div class="entries" id="entries"><p class="loading">Loading the record…</p></div>
-    <p class="legend" aria-hidden="true"><span><i class="ok"></i>no downtime</span><span><i class="some"></i>some downtime</span><span><i class="bad"></i>an hour or more</span><span><i class="none"></i>not monitored yet</span><span>one bar a day (UTC), last 90 days</span></p>
+    <p class="legend" aria-hidden="true"><span><i class="ok"></i>no downtime</span><span><i class="some"></i>some downtime</span><span><i class="bad"></i>an hour or more</span><span><i class="none"></i>not monitored yet</span><span>one bar a day (UTC)</span></p>
 
     <section class="vachan" aria-labelledby="vh">
       <div class="head"><div class="k">Our undertaking · <span lang="hi" class="kh">हमारा वचन</span></div><h2 id="vh">For the day something breaks</h2>

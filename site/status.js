@@ -192,9 +192,21 @@
     const id = c.dataset.cov, open = !covOpen.has(id); open ? covOpen.add(id) : covOpen.delete(id);
     c.setAttribute('aria-expanded', String(open)); $('cov-' + id).hidden = !open;
   });
+  // How many days of bars: the visitor's choice (7 / 30 / 90); before a choice, 90 on a wide screen and 30 on a phone,
+  // where 90 bars would be too thin to tap. Kept for this browser only.
+  let range = null;
+  try { const r = Number(localStorage.getItem('zv-range')); if ([7, 30, 90].includes(r)) range = r; } catch { /* no storage */ }
+  const days0 = () => range || (matchMedia('(max-width: 560px)').matches ? 30 : 90);
+  function markRange() { document.querySelectorAll('[data-range]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.range) === days0()))); }
+  addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('button[data-range]'); if (!b) return;
+    range = Number(b.dataset.range); try { localStorage.setItem('zv-range', String(range)); } catch { /* no storage */ }
+    renderEntries();
+  });
   function renderEntries() {
+    markRange();
     if (!lines.length) return;
-    const n = matchMedia('(max-width: 560px)').matches ? 45 : 90, days = lastDays(n);
+    const n = days0(), days = lastDays(n);
     $('entries').innerHTML = lines.map((l) => {
       const st = lineState(l), from = l.since ? l.since.slice(0, 10) : null; let lost = 0, watched = 0;
       const bars = days.map((d) => { const known = from && d >= from, m = known ? Number(l.daily[d] || 0) : null; if (known) { watched++; lost += m; }
