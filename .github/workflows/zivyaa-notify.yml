@@ -1,0 +1,41 @@
+# Mails status.zivyaa.co.in's subscribers (Atlassian Statuspage's model; Aman, 2026-12-04): a new incident, each update
+# written on it, its resolution; scheduled maintenance and its end. notify/notify.mjs decides what and to whom; only the
+# owner's and collaborators' words are mailed (the repository is public). Runs here on GitHub, never on Zivyaa's machine.
+# Secrets (Works: deploy/scripts/status-mail-secrets.sh, README row 55): STATUS_SMTP_HOST/PORT/USER/PASSWORD,
+# STATUS_MAIL_FROM, STATUS_LINK_SECRET; SANITY_READ_TOKEN (a read-only Sanity token, to read the subscriber list).
+name: Zivyaa status mails
+on:
+  issues:
+    types: [labeled, closed]
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  issues: read
+concurrency:
+  group: status-mail-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: contains(github.event.issue.labels.*.name, 'status') || contains(github.event.issue.labels.*.name, 'maintenance')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install (pinned, from the lockfile)
+        run: npm ci --prefix notify --no-audit --no-fund
+      - name: Check the notifier
+        run: cd notify && node --test
+      - name: Mail the subscribers
+        run: node notify/notify.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STATUS_SMTP_HOST: ${{ secrets.STATUS_SMTP_HOST }}
+          STATUS_SMTP_PORT: ${{ secrets.STATUS_SMTP_PORT }}
+          STATUS_SMTP_USER: ${{ secrets.STATUS_SMTP_USER }}
+          STATUS_SMTP_PASSWORD: ${{ secrets.STATUS_SMTP_PASSWORD }}
+          STATUS_MAIL_FROM: ${{ secrets.STATUS_MAIL_FROM }}
+          STATUS_LINK_SECRET: ${{ secrets.STATUS_LINK_SECRET }}
+          SANITY_READ_TOKEN: ${{ secrets.SANITY_READ_TOKEN }}

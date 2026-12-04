@@ -212,6 +212,7 @@
     renderActive();
     renderMaintenance();
     if (lines.length) renderLines();
+    drawSystems();
     renderPast();
     $('updated').textContent = `Last refreshed ${fmtTime(new Date().toISOString())}. This page refreshes itself every minute.`;
   }
@@ -244,6 +245,37 @@
     await Promise.all(jobs);
     renderAll();
   }
+  // ---- subscribe by e-mail (zivyaa.co.in/api/status — the website's server, apart from Zivyaa's machine) --------------
+  const SUB_API = 'https://zivyaa.co.in/api/status';
+  let systemsDrawn = false;
+  function drawSystems() {
+    if (systemsDrawn || !lines.length) return;
+    systemsDrawn = true;
+    $('sub-systems').innerHTML = lines.map((l) => `<label><input type="checkbox" value="${esc(l.slug)}" checked> ${esc(l.group === 'Works' ? 'Works · ' + l.label : l.label)}</label>`).join('');
+  }
+  $('sub-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = $('sub-msg');
+    const say = (text, ok) => { msg.textContent = text; msg.className = `msg ${ok ? 'ok' : 'err'}`; };
+    const email = $('sub-email').value.trim();
+    const components = [...document.querySelectorAll('#sub-systems input:checked')].map((i) => i.value);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('Please type a valid e-mail address.');
+    if (!components.length) return say('Tick at least one system.');
+    if (!$('sub-consent').checked) return say('Please tick the box to agree to the e-mails.');
+    $('sub-btn').disabled = true;
+    try {
+      const r = await fetch(SUB_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'subscribe', email, components, consent: true, website: $('sub-website').value }) });
+      const out = await r.json().catch(() => ({}));
+      if (r.ok) { say(`Check ${email}: we sent a link to confirm. Nothing is sent until you click it.`, true); $('sub-form').reset(); systemsDrawn = false; drawSystems(); }
+      else say(out.error || 'Subscribing did not work just now. Please try again in a few minutes.');
+    } catch {
+      say('Subscribing did not work just now. Please try again in a few minutes.');
+    } finally {
+      $('sub-btn').disabled = false;
+    }
+  });
+
   let width = window.innerWidth;
   window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - width) > 40) { width = window.innerWidth; if (lines.length) renderLines(); } });
   tick();

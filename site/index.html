@@ -18,7 +18,7 @@
 <body>
 <header class="top">
   <a class="brand" href="https://zivyaa.co.in"><img src="zivyaa-icon.png" alt="" width="28" height="28"><span>Zivyaa Status</span></a>
-  <nav><a href="#subscribe" id="subscribe-link" hidden>Subscribe to updates</a><a href="https://accounts.zivyaa.in/report">Report a problem</a></nav>
+  <nav><a href="#subscribe">Subscribe to updates</a><a href="https://accounts.zivyaa.in/report">Report a problem</a></nav>
 </header>
 
 <main>
@@ -43,6 +43,22 @@
   <section class="card" aria-labelledby="past-title">
     <div class="card-head"><h2 id="past-title">Past incidents</h2><p class="muted">The last 15 days.</p></div>
     <div id="past"><p class="muted pad">Loading…</p></div>
+  </section>
+
+  <section class="card" id="subscribe" aria-labelledby="sub-title">
+    <div class="card-head"><h2 id="sub-title">Get updates by e-mail</h2>
+      <p class="muted">A mail when something stops working, each update until it is fixed, and scheduled maintenance.</p></div>
+    <form id="sub-form" class="sub" novalidate>
+      <label class="field">E-mail address<input type="email" id="sub-email" autocomplete="email" required maxlength="254" placeholder="you@company.com"></label>
+      <fieldset class="field"><legend>Systems</legend><div id="sub-systems" class="checks"></div></fieldset>
+      <input type="text" id="sub-website" name="website" tabindex="-1" autocomplete="off" class="trap" aria-hidden="true">
+      <p class="notice">We use this address only to send these mails, and keep it until you unsubscribe — every mail has a link to
+        change your choice or stop, and stopping erases the address. Nothing is sent until you click the link in the mail we send
+        now; if you never do, the address is erased in 7 days. Questions or complaints: <a href="https://zivyaa.co.in/grievance">Grievance Officer</a>.</p>
+      <label class="tick"><input type="checkbox" id="sub-consent" required> I agree to receive these e-mails.</label>
+      <button type="submit" class="btn" id="sub-btn">Subscribe</button>
+      <p id="sub-msg" class="msg" role="status" aria-live="polite"></p>
+    </form>
   </section>
 
   <p class="muted small" id="updated"></p>

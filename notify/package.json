@@ -1,0 +1,8 @@
+{
+  "name": "zivyaa-status-notify",
+  "private": true,
+  "type": "module",
+  "description": "Mails status.zivyaa.co.in's subscribers (../.github/workflows/zivyaa-notify.yml). Same nodemailer as Zivyaa Works.",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "nodemailer": "10.0.16" }
+}
