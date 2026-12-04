@@ -7,6 +7,8 @@
  *                                                    on the list); a confirmation mail, or the manage link if confirmed
  *   POST /manage        {action, id, t, systems}  get | confirm | update | unsubscribe — from the mail's link (manage.html)
  *   POST /unsubscribe?id&t                        RFC 8058 one-click stop from a mail program → 200; the address is erased
+ *   POST /heartbeat/<secret>                       the main machine's Alertmanager, every two minutes (watch.mjs mails
+ *                                                    when it stops)
  *   GET  /healthz                                  "ok"
  *
  * Abuse: this sends mail to addresses typed by strangers, so it is limited the way a double opt-in list must be
@@ -14,6 +16,7 @@
  * 300 confirmation mails a day in all. Nobody is mailed about an incident until they have confirmed.
  */
 import http from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { cleanEmail, cleanSystems, confirmMail, limiter, linkOk, STATUS_PAGE } from './core.mjs';
 import { openStore } from './store.mjs';
@@ -23,6 +26,7 @@ import { systemsList } from './systems.mjs';
 const env = Object.fromEntries(readFileSync(process.env.MAIL_ENV || '/etc/zivyaa-status/mail.env', 'utf8')
   .split('\n').map((l) => l.match(/^([A-Z_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].replace(/^"(.*)"$/, '$1')]));
 const KEY = env.STATUS_LINK_SECRET;
+const HEARTBEAT = env.HEARTBEAT_TOKEN || '';
 const store = openStore(process.env.DB || '/var/lib/zivyaa-status/subscribers.db');
 const mail = mailer(env);
 
@@ -83,6 +87,16 @@ const server = http.createServer(async (req, res) => {
       else if (b.action !== 'get') return send(res, 400, { error: 'Unknown action.' }, cors);
       sub = store.byId(sub.id);
       return send(res, 200, { email: sub.email, confirmed: sub.confirmed, systems: sub.systems, all: list }, cors);
+    }
+
+    // The main machine's heartbeat (Works deploy/README.md row 52): its Alertmanager posts the always-firing alarm
+    // Heartbeat here every two minutes; watch.mjs mails when the posts stop. The path's secret is the only key.
+    if (req.method === 'POST' && url.pathname.startsWith('/heartbeat/')) {
+      const got = Buffer.from(url.pathname.slice('/heartbeat/'.length)), want = Buffer.from(HEARTBEAT);
+      if (!HEARTBEAT || got.length !== want.length || !timingSafeEqual(got, want)) return send(res, 404, { error: 'not found' });
+      await body(req, 65536).catch(() => '');
+      store.setCursor('heartbeat_last', new Date().toISOString());
+      return send(res, 200, { ok: true });
     }
 
     if (req.method === 'POST' && url.pathname === '/unsubscribe') {

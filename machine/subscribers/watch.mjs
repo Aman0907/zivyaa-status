@@ -62,4 +62,37 @@ async function main() {
   if (failed) process.exitCode = 1;
 }
 
-main().catch((e) => { console.error(e.message); process.exit(1); });
+/**
+ * The dead man's switch (kube-prometheus's Watchdog, Healthchecks.io's model): the main machine's Alertmanager posts its
+ * Heartbeat every two minutes (server.mjs /heartbeat). Silent for 10 minutes = the machine is off, its network is cut, or
+ * its monitoring has stopped — none of which it can report itself. Mailed to ALARM_TO (/etc/zivyaa-status/mail.env) when
+ * it goes quiet, again every hour while it stays quiet, and once when the posts come back. Before the first post ever
+ * arrives nothing is mailed (the main machine is not pointed here yet).
+ */
+async function heartbeat() {
+  const last = store.getCursor('heartbeat_last');
+  if (!last || !env.ALARM_TO) return;
+  const quietMin = (Date.now() - Date.parse(last)) / 60e3, state = store.getCursor('heartbeat_state') || 'ok';
+  const mailedAt = store.getCursor('heartbeat_mailed'), to = env.ALARM_TO.split(',').map((a) => a.trim()).filter(Boolean);
+  const IST = (d) => new Date(d).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
+  const tell = async (subject, text) => { const m = mailer(env); try { for (const a of to) await m.send({ to: a, subject, text }); } finally { m.close(); } };
+  if (quietMin >= 10 && (state === 'ok' || Date.now() - Date.parse(mailedAt || 0) >= 60 * 60e3)) {
+    await tell(`[ALARM] Zivyaa's main machine has gone quiet (${Math.round(quietMin)} min)`, [
+      `The main machine (130.210.91.106) has not sent its heartbeat since ${IST(last)} — ${Math.round(quietMin)} minutes.`,
+      'The machine may be off, its network cut, or its monitoring stopped. While this lasts, no alarm from the machine itself can reach anyone.',
+      "What to do: Works deploy/monitor/runbooks.md#heartbeat — is https://office.zivyaa.in/healthz answering? Is the instance running in Oracle's console?",
+      'You will get this again every hour while it stays quiet, and one mail when it is back.',
+      '— the status machine (zivyaa-status, 130.210.110.47)'].join('\n\n'));
+    store.setCursor('heartbeat_state', 'quiet'); store.setCursor('heartbeat_mailed', new Date().toISOString());
+    console.log(`heartbeat quiet ${Math.round(quietMin)} min: alarm mailed`);
+  } else if (quietMin < 10 && state === 'quiet') {
+    await tell("[Resolved] Zivyaa's main machine is sending its heartbeat again", `The heartbeat is back (last ${IST(last)}).\n\n— the status machine (zivyaa-status, 130.210.110.47)`);
+    store.setCursor('heartbeat_state', 'ok');
+    console.log('heartbeat back: mailed');
+  }
+}
+
+// The two jobs fail apart: GitHub being unreachable must never stop the heartbeat alarm, nor the other way round.
+Promise.allSettled([main(), heartbeat()]).then((r) => {
+  for (const x of r) if (x.status === 'rejected') { console.error(x.reason?.message || x.reason); process.exitCode = 1; }
+});
