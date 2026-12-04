@@ -50,6 +50,8 @@ test('who hears: confirmed only; every system, or one of the affected', () => {
     { id: '3', email: 'c@x.in', confirmed: false, systems: [] }, { id: '4', email: 'd@x.in', confirmed: true, systems: ['works-mail'] }];
   assert.deepEqual(recipients(subs, ['works-mail']).map((s) => s.id), ['1', '4']);
   assert.deepEqual(recipients(subs, []).map((s) => s.id), ['1', '2', '4']);
+  // The sign-in is behind every product: its incidents reach everyone confirmed, whatever they chose.
+  assert.deepEqual(recipients(subs, ['works-sign-in-accounts'], ['works-sign-in-accounts']).map((s) => s.id), ['1', '2', '4']);
 });
 
 test('every mail carries the one-click stop (RFC 8058); the confirmation never mails an unconfirmed address twice in the copy', () => {

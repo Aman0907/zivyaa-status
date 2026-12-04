@@ -52,10 +52,11 @@ async function main() {
   const m = mailer(env), subs = store.confirmed();
   let sent = 0, failed = 0;
   for (const msg of msgs) {
-    for (const s of recipients(subs, msg.slugs)) {
+    const everyone = known.filter((k) => k.everyone).map((k) => k.slug);
+    for (const s of recipients(subs, msg.slugs, everyone)) {
       try { await m.send(mailFor(s, msg, env.STATUS_LINK_SECRET)); sent++; } catch (e) { failed++; console.log(`one mail failed: ${e.code || e.message}`); }
     }
-    console.log(`${msg.subject}: ${recipients(subs, msg.slugs).length} subscriber(s)`);
+    console.log(`${msg.subject}: ${recipients(subs, msg.slugs, everyone).length} subscriber(s)`);
   }
   m.close();
   console.log(`sent ${sent}, failed ${failed}`);

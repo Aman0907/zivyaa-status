@@ -40,7 +40,10 @@
   }
   const fmt = (iso, o) => new Date(iso).toLocaleString('en-IN', { timeZone: IST, ...o });
   const fmtTime = (iso) => fmt(iso, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
-  const fmtDay = (ymd) => new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+  // Days are India's (IST, UTC+5:30, no daylight saving): a bar is one Indian day, midnight to midnight (Aman, 04-12).
+  const IST_MS = 330 * 60e3;
+  const istDay = (ms) => new Date(ms + IST_MS).toISOString().slice(0, 10);
+  const fmtDay = (ymd) => new Date(`${ymd}T00:00:00+05:30`).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
   const mins = (a, b) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 60000));
   const words = (m) => (m >= 1440 ? `${Math.round(m / 144) / 10} days` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`);
   const flatYaml = (text) => Object.fromEntries(String(text).split('\n').map((l) => l.match(/^\s*(\w+):\s*(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].trim()]));
@@ -84,7 +87,7 @@
     const files = await Promise.all(summary.map((s) => getText(`${RAW}history/${s.slug}.yml?t=${Date.now()}`).then(flatYaml).catch(() => ({}))));
     lines = summary.map((s, i) => { const n = NAMES[s.slug] || [s.name.replace(/^.*· /, ''), '', s.name]; return { slug: s.slug, name: n[0], hindi: n[1], help: n[2], status: files[i].status || s.status, since: files[i].startTime || null, daily: s.dailyMinutesDown || {}, tDay: Number(s.timeDay) || 0, tWeek: Number(s.timeWeek) || 0 }; });
     // In the order of NAMES (sign-in first, the website last); a service not named there comes after them.
-    const order = Object.keys(NAMES), at = (slug) => (order.includes(slug) ? order.indexOf(slug) : order.length);
+    const order = Object.keys(NAMES).filter((k) => !k.startsWith('_')), at = (slug) => (order.includes(slug) ? order.indexOf(slug) : order.length);
     lines.sort((a, b) => at(a.slug) - at(b.slug));
   }
   async function loadIssues() {
@@ -178,7 +181,25 @@
       return `<h3>${maintNow(m) ? 'Maintenance in progress' : 'Planned maintenance'}: ${esc(title(m.title))}</h3><p class="when">${fmtTime(m.m.start)} to ${fmtTime(m.m.end)}${a.length ? ' · ' + esc(a.join(', ')) : ''}</p>${updates(m)}`; }).join('<hr>');
   }
 
-  function lastDays(n) { const out = [], t = new Date(); for (let i = n - 1; i >= 0; i--) out.push(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() - i)).toISOString().slice(0, 10)); return out; }
+  function lastDays(n) { const out = [], today = Date.parse(`${istDay(Date.now())}T00:00:00+05:30`); for (let i = n - 1; i >= 0; i--) out.push(istDay(today - i * 864e5)); return out; }
+  /**
+   * Minutes down per Indian day for one service, from its incidents (each from its start — `started` when written, else
+   * when it was opened — to its close, or now), cut at IST midnights. Upptime's own daily numbers are UTC days; these are
+   * the same incidents counted on India's calendar. Without the incidents (GitHub's API unreachable) Upptime's are shown.
+   */
+  function dailyIst(slug) {
+    const out = {};
+    for (const i of incidents) {
+      if (!(i.labels || []).some((x) => (typeof x === 'string' ? x : x.name) === slug)) continue;
+      const started = meta(i.body).started, s0 = Date.parse(started && !isNaN(Date.parse(started)) ? started : i.created_at);
+      const e0 = i.state === 'closed' ? Date.parse(i.closed_at) : Date.now();
+      for (let t = s0; t < e0;) {
+        const day = istDay(t), next = Date.parse(`${day}T00:00:00+05:30`) + 864e5, upto = Math.min(e0, next);
+        out[day] = (out[day] || 0) + Math.round((upto - t) / 60e3); t = upto;
+      }
+    }
+    return out;
+  }
   // "What it covers" opens a line under the service on a click or a tap — a hover-only tooltip never shows on a phone.
   // Which are open is kept across the page's refresh every minute.
   const covOpen = new Set();
@@ -205,8 +226,8 @@
     if (!lines.length) return;
     const n = days0(), days = lastDays(n);
     $('entries').innerHTML = lines.map((l) => {
-      const st = lineState(l), from = l.since ? l.since.slice(0, 10) : null; let lost = 0, watched = 0;
-      const bars = days.map((d) => { const known = from && d >= from, m = known ? Number(l.daily[d] || 0) : null; if (known) { watched++; lost += m; }
+      const st = lineState(l), from = l.since ? istDay(Date.parse(l.since)) : null, daily = issuesError ? l.daily : dailyIst(l.slug); let lost = 0, watched = 0;
+      const bars = days.map((d) => { const known = from && d >= from, m = known ? Number(daily[d] || 0) : null; if (known) { watched++; lost += m; }
         return `<button type="button" data-day="${d}" data-min="${m == null ? '' : m}" data-name="${esc(l.name)}" style="background:${bar(m)}" aria-label="${esc(l.name)}, ${fmtDay(d)}: ${m == null ? 'not monitored yet' : m ? m + ' minutes down' : 'no downtime'}"></button>`; }).join('');
       const pct = watched ? `${(100 * (1 - lost / (watched * 1440))).toFixed(2)} % uptime` : 'not monitored yet';
       return `<div class="e"><div class="r"><h2>${esc(l.name)}${l.hindi ? `<small lang="hi">${esc(l.hindi)}</small>` : ''}</h2><span class="st ${st}">${STATE[st]}</span></div>
@@ -251,7 +272,9 @@
   function drawSystems() {
     if (systemsDrawn || !lines.length) return;
     systemsDrawn = true;
-    $('sub-systems').innerHTML = lines.map((l) => `<label><input type="checkbox" value="${esc(l.slug)}" checked> ${esc(l.name)}</label>`).join('');
+    const everyone = NAMES._everyone || [];
+    $('sub-systems').innerHTML = lines.filter((l) => !everyone.includes(l.slug)).map((l) => `<label><input type="checkbox" value="${esc(l.slug)}" checked> ${esc(l.name)}</label>`).join('')
+      + lines.filter((l) => everyone.includes(l.slug)).map((l) => `<p class="notice">${esc(l.name)} (signing in) is behind every product, so its problems reach every subscriber.</p>`).join('');
   }
   $('sub-form').addEventListener('submit', async (e) => {
     e.preventDefault();

@@ -66,7 +66,7 @@ const server = http.createServer(async (req, res) => {
       const email = cleanEmail(b.email);
       if (!email) return send(res, 400, { error: 'Enter an e-mail address we can write to.' }, cors);
       if (!perVisitor(visitor)) return send(res, 429, { error: 'Too many tries from here. Please try again in an hour.' }, cors);
-      const sub = store.subscribe(email, cleanSystems(b.systems, (await known()).map((s) => s.slug)));
+      const sub = store.subscribe(email, cleanSystems(b.systems, (await known()).filter((s) => !s.everyone).map((s) => s.slug)));
       const recently = sub.askedAt && Date.now() - Date.parse(sub.askedAt) < 86400e3;
       if (!recently && perDay('all')) {
         store.markAsked(sub.id);
@@ -82,7 +82,7 @@ const server = http.createServer(async (req, res) => {
       if (!sub) return send(res, 404, { error: 'This address is no longer subscribed. You can subscribe again on the status page.' }, cors);
       const list = await known();
       if (b.action === 'confirm') { store.confirm(sub.id); sub = store.byId(sub.id); }
-      else if (b.action === 'update') store.setSystems(sub.id, cleanSystems(b.systems, list.map((s) => s.slug)));
+      else if (b.action === 'update') store.setSystems(sub.id, cleanSystems(b.systems, list.filter((s) => !s.everyone).map((s) => s.slug)));
       else if (b.action === 'unsubscribe') { store.erase(sub.id); return send(res, 200, { ok: true }, cors); }
       else if (b.action !== 'get') return send(res, 400, { error: 'Unknown action.' }, cors);
       sub = store.byId(sub.id);

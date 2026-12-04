@@ -102,9 +102,12 @@ export function messageFor(event, issue, known, extra = {}) {
   return { subject, lines: lines.filter(Boolean), slugs: k.slugs };
 }
 
-/** Who hears about it: confirmed, and either "every system" or one of the affected ones. No slugs = everybody. */
-export const recipients = (subs, slugs) =>
-  subs.filter((s) => s.confirmed && s.email && (!slugs.length || !s.systems.length || s.systems.some((c) => slugs.includes(c))));
+/**
+ * Who hears about it: confirmed, and either "every system" or one of the affected ones. No slugs = everybody; a service
+ * every product stands on (`everyone`, the sign-in — site/names.json) = everybody too.
+ */
+export const recipients = (subs, slugs, everyone = []) =>
+  subs.filter((s) => s.confirmed && s.email && (!slugs.length || slugs.some((x) => everyone.includes(x)) || !s.systems.length || s.systems.some((c) => slugs.includes(c))));
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 function page(lines, button, footer) {

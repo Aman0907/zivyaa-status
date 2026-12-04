@@ -22,7 +22,7 @@
   function draw(me) {
     all = me.all;
     const every = !me.systems.length;
-    $('m-systems').innerHTML = all.map((s) => `<label><input type="checkbox" value="${esc(s.slug)}" ${every || me.systems.includes(s.slug) ? 'checked' : ''}> ${esc(named(s))}</label>`).join('');
+    $('m-systems').innerHTML = all.filter((s) => !s.everyone).map((s) => `<label><input type="checkbox" value="${esc(s.slug)}" ${every || me.systems.includes(s.slug) ? 'checked' : ''}> ${esc(named(s))}</label>`).join('');
   }
   async function start() {
     if (!id || !t) return lead('This page opens from the link in a mail from Zivyaa Status.');
