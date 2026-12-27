@@ -3,9 +3,10 @@
 # apart from Zivyaa's main machine so it keeps working when that one is down (Aman, 2026-12-04).
 #   sudo bash setup.sh            (from a checkout of this repository; run again any time — it makes the same result)
 #
-# What it does: (1) the 5-minute checks; (2) the subscriptions and (3) the watcher of the main machine's heartbeat
-# (Works deploy/README.md row 52: its Alertmanager posts to https://status-api.zivyaa.co.in/heartbeat/<HEARTBEAT_TOKEN>;
-# silent 10 minutes = an alarm mail to ALARM_TO). (2) is the API at https://status-api.zivyaa.co.in and the
+# What it does: (1) the 5-minute checks; (2) the subscriptions and (3) the watcher of the machines' heartbeats
+# (subscribers/heartbeats.mjs: Works' main machine — Works deploy/README.md row 52 — posts to
+# https://status-api.zivyaa.co.in/heartbeat/<HEARTBEAT_TOKEN>, the platform's staging machine to
+# .../heartbeat/<HEARTBEAT_TOKEN_PLATFORM_STAGING>; each silent 10 minutes = its own alarm mail to ALARM_TO). (2) is the API at https://status-api.zivyaa.co.in and the
 # watcher that mails subscribers (machine/subscribers; needs /etc/zivyaa-status/mail.env, copied from the main
 # machine's /etc/zivyaa/status-mail.env: Oracle Email Delivery's credential for status@ and STATUS_LINK_SECRET).
 #
@@ -62,8 +63,10 @@ install -d -m 0700 -o zvstatus -g zvstatus /var/lib/zivyaa-status
 # The heartbeat's secret (made once, kept) and who is told when the main machine goes quiet. ALARM_TO starts as the alarm
 # list the main machine uses; it should be an address that does not itself depend on the main machine (BACHA-KAAM).
 if [ -f /etc/zivyaa-status/mail.env ]; then
-  grep -q '^HEARTBEAT_TOKEN=' /etc/zivyaa-status/mail.env || printf 'HEARTBEAT_TOKEN=%s
-' "$(openssl rand -hex 24)" >> /etc/zivyaa-status/mail.env
+  # One secret per watched machine (subscribers/heartbeats.mjs): Works' main machine, and the platform's staging machine.
+  for k in HEARTBEAT_TOKEN HEARTBEAT_TOKEN_PLATFORM_STAGING; do
+    grep -q "^$k=" /etc/zivyaa-status/mail.env || printf '%s=%s\n' "$k" "$(openssl rand -hex 24)" >> /etc/zivyaa-status/mail.env
+  done
   grep -q '^ALARM_TO=' /etc/zivyaa-status/mail.env || printf 'ALARM_TO=hello@zivyaa.co.in
 ' >> /etc/zivyaa-status/mail.env
 fi

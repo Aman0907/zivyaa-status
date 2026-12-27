@@ -16,17 +16,16 @@
  * 300 confirmation mails a day in all. Nobody is mailed about an incident until they have confirmed.
  */
 import http from 'node:http';
-import { timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { cleanEmail, cleanSystems, confirmMail, limiter, linkOk, STATUS_PAGE } from './core.mjs';
 import { openStore } from './store.mjs';
 import { mailer } from './mail.mjs';
 import { systemsList } from './systems.mjs';
+import { heartbeatOf } from './heartbeats.mjs';
 
 const env = Object.fromEntries(readFileSync(process.env.MAIL_ENV || '/etc/zivyaa-status/mail.env', 'utf8')
   .split('\n').map((l) => l.match(/^([A-Z_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].replace(/^"(.*)"$/, '$1')]));
 const KEY = env.STATUS_LINK_SECRET;
-const HEARTBEAT = env.HEARTBEAT_TOKEN || '';
 const store = openStore(process.env.DB || '/var/lib/zivyaa-status/subscribers.db');
 const mail = mailer(env);
 
@@ -89,13 +88,13 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { email: sub.email, confirmed: sub.confirmed, systems: sub.systems, all: list }, cors);
     }
 
-    // The main machine's heartbeat (Works deploy/README.md row 52): its Alertmanager posts the always-firing alarm
-    // Heartbeat here every two minutes; watch.mjs mails when the posts stop. The path's secret is the only key.
+    // A watched machine's heartbeat (heartbeats.mjs: Works row 52, the platform's staging): its Alertmanager posts the
+    // always-firing alarm Heartbeat here every two minutes; watch.mjs mails when the posts stop. The path's secret is the only key.
     if (req.method === 'POST' && url.pathname.startsWith('/heartbeat/')) {
-      const got = Buffer.from(url.pathname.slice('/heartbeat/'.length)), want = Buffer.from(HEARTBEAT);
-      if (!HEARTBEAT || got.length !== want.length || !timingSafeEqual(got, want)) return send(res, 404, { error: 'not found' });
+      const h = heartbeatOf(url.pathname, env);
+      if (!h) return send(res, 404, { error: 'not found' });
       await body(req, 65536).catch(() => '');
-      store.setCursor('heartbeat_last', new Date().toISOString());
+      store.setCursor(`${h.cursor}_last`, new Date().toISOString());
       return send(res, 200, { ok: true });
     }
 
