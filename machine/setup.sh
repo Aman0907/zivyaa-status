@@ -63,8 +63,9 @@ install -d -m 0700 -o zvstatus -g zvstatus /var/lib/zivyaa-status
 # The heartbeat's secret (made once, kept) and who is told when the main machine goes quiet. ALARM_TO starts as the alarm
 # list the main machine uses; it should be an address that does not itself depend on the main machine (BACHA-KAAM).
 if [ -f /etc/zivyaa-status/mail.env ]; then
-  # One secret per watched machine (subscribers/heartbeats.mjs): Works' main machine, and the platform's staging machine.
-  for k in HEARTBEAT_TOKEN HEARTBEAT_TOKEN_PLATFORM_STAGING; do
+  # One secret per watched row (subscribers/heartbeats.mjs): Works' main machine, the platform's staging machine, and the
+  # platform's CI queue and nightly run.
+  for k in HEARTBEAT_TOKEN HEARTBEAT_TOKEN_PLATFORM_STAGING HEARTBEAT_TOKEN_PLATFORM_CI_QUEUE HEARTBEAT_TOKEN_PLATFORM_CI_NIGHTLY; do
     grep -q "^$k=" /etc/zivyaa-status/mail.env || printf '%s=%s\n' "$k" "$(openssl rand -hex 24)" >> /etc/zivyaa-status/mail.env
   done
   grep -q '^ALARM_TO=' /etc/zivyaa-status/mail.env || printf 'ALARM_TO=hello@zivyaa.co.in
