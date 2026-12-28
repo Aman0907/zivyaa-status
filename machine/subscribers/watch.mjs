@@ -70,7 +70,7 @@ async function heartbeats() {
   const to = env.ALARM_TO.split(',').map((a) => a.trim()).filter(Boolean);
   const r = await Promise.allSettled(HEARTBEATS.map(async (h) => {
     const last = store.getCursor(`${h.cursor}_last`), state = store.getCursor(`${h.cursor}_state`) || 'ok', now = Date.now();
-    const step = heartbeatStep({ last, state, mailedAt: store.getCursor(`${h.cursor}_mailed`) }, now);
+    const step = heartbeatStep({ last, state, mailedAt: store.getCursor(`${h.cursor}_mailed`), pausedAt: store.getCursor(`${h.cursor}_paused`) }, now, h.quietMin);
     if (!step) return;
     const m = mailer(env), mail = heartbeatMail(h, step, last, now);
     try { for (const a of to) await m.send({ to: a, ...mail }); } finally { m.close(); }

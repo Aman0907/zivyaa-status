@@ -7,8 +7,9 @@
  *                                                    on the list); a confirmation mail, or the manage link if confirmed
  *   POST /manage        {action, id, t, systems}  get | confirm | update | unsubscribe — from the mail's link (manage.html)
  *   POST /unsubscribe?id&t                        RFC 8058 one-click stop from a mail program → 200; the address is erased
- *   POST /heartbeat/<secret>                       the main machine's Alertmanager, every two minutes (watch.mjs mails
- *                                                    when it stops)
+ *   POST /heartbeat/<secret>                       a watched row's post (heartbeats.mjs: the machines' Alertmanagers, the
+ *                                                    platform's CI queue and nightly); watch.mjs mails when it stops
+ *   POST /heartbeat/<secret>/pause                 quiet on purpose: no alarm for that row until its next post
  *   GET  /healthz                                  "ok"
  *
  * Abuse: this sends mail to addresses typed by strangers, so it is limited the way a double opt-in list must be
@@ -21,7 +22,7 @@ import { cleanEmail, cleanSystems, confirmMail, limiter, linkOk, STATUS_PAGE } f
 import { openStore } from './store.mjs';
 import { mailer } from './mail.mjs';
 import { systemsList } from './systems.mjs';
-import { heartbeatOf } from './heartbeats.mjs';
+import { heartbeatOf, heartbeatPauseOf } from './heartbeats.mjs';
 
 const env = Object.fromEntries(readFileSync(process.env.MAIL_ENV || '/etc/zivyaa-status/mail.env', 'utf8')
   .split('\n').map((l) => l.match(/^([A-Z_]+)=(.*)$/)).filter(Boolean).map((m) => [m[1], m[2].replace(/^"(.*)"$/, '$1')]));
@@ -90,6 +91,16 @@ const server = http.createServer(async (req, res) => {
 
     // A watched machine's heartbeat (heartbeats.mjs: Works row 52, the platform's staging): its Alertmanager posts the
     // always-firing alarm Heartbeat here every two minutes; watch.mjs mails when the posts stop. The path's secret is the only key.
+    // A pause (`/heartbeat/<secret>/pause`, the CI queue held on purpose): written to the journal, no alarm until the next post.
+    if (req.method === 'POST' && url.pathname.startsWith('/heartbeat/') && url.pathname.endsWith('/pause')) {
+      const h = heartbeatPauseOf(url.pathname, env);
+      if (!h) return send(res, 404, { error: 'not found' });
+      await body(req, 65536).catch(() => '');
+      const at = new Date().toISOString();
+      store.setCursor(`${h.cursor}_paused`, at);
+      console.log(`heartbeat ${h.id}: paused at ${at}`);
+      return send(res, 200, { ok: true, paused: at });
+    }
     if (req.method === 'POST' && url.pathname.startsWith('/heartbeat/')) {
       const h = heartbeatOf(url.pathname, env);
       if (!h) return send(res, 404, { error: 'not found' });
