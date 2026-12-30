@@ -31,6 +31,21 @@ sites:
     icon: https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/assets/zivyaa-icon.png
     __dangerous__body_down_if_text_missing: '"database":"ok"'
 
+  - name: CPaaS · Console
+    url: https://cpaas.zivyaa.in/api/v1/platform
+    icon: https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/assets/zivyaa-icon.png
+    __dangerous__body_down_if_text_missing: '"database":"ok"'
+  - name: CPaaS · API
+    url: https://cpaas-api.zivyaa.in/api/v1/platform
+    icon: https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/assets/zivyaa-icon.png
+    __dangerous__body_down_if_text_missing: '"database":"ok"'
+  # The mail door: only that something answers on port 587 (a TCP connection), as a mail program would first see it.
+  - name: CPaaS · SMTP (port 587)
+    check: tcp-ping
+    url: cpaas-smtp.zivyaa.in
+    port: 587
+    icon: https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/assets/zivyaa-icon.png
+
 # A line that goes down opens an issue here (the incident), assigned to Aman; updates written on it show on the page.
 assignees:
   - Aman0907
@@ -43,7 +58,7 @@ status-website:
   themeUrl: https://status.zivyaa.co.in/zivyaa.css
   favicon: https://raw.githubusercontent.com/Aman0907/zivyaa-status/master/assets/zivyaa-icon.png
   introTitle: "**Zivyaa system status**"
-  introMessage: Live status of Zivyaa Works (Office, Mail, Forms, sign-in, Admin console) and the zivyaa.co.in website, checked every 5 minutes from outside our servers. If something is down, we are working on it — updates appear below. To report a problem, use our [report form](https://accounts.zivyaa.in/report).
+  introMessage: Live status of Zivyaa Works (Office, Mail, Forms, sign-in, Admin console), Zivyaa CPaaS (console, API, SMTP) and the zivyaa.co.in website, checked every 5 minutes from outside our servers. If something is down, we are working on it — updates appear below. To report a problem, use our [report form](https://accounts.zivyaa.in/report).
   navbar:
     - title: Status
       href: /
